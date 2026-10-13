@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import IntroAnimation from "./components/IntroAnimation";
 import ThemeToggle from "./components/ThemeToggle";
 import ProjectCard from "./components/ProjectCard";
+import ExperienceCard from "./components/ExperienceCard";
 import Footer from "./components/Footer";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -75,57 +76,42 @@ export default function Home() {
     }
 
     // Animate each section on scroll
-    sectionsRef.current.forEach((section, index) => {
+    sectionsRef.current.forEach((section) => {
       if (!section) return;
 
-      const leftContent = section.querySelector('.left-content');
-      const rightContent = section.querySelector('.right-content');
+      // Fade in and slide up animation: left from bottom-left, right from bottom-right.
+      const slideIn = (selector: string, fromX: number) => {
+        section.querySelectorAll(selector).forEach((el) => {
+          gsap.fromTo(
+            el,
+            {
+              opacity: 0,
+              y: 100,
+              x: fromX,
+            },
+            {
+              opacity: 1,
+              y: 0,
+              x: 0,
+              duration: 1,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: el.parentElement ?? section,
+                start: "top 80%",
+                end: "top 20%",
+                toggleActions: "play none none reverse",
+              },
+            }
+          );
+        });
+      };
 
-      // Fade in and slide up animation
-      gsap.fromTo(
-        leftContent,
-        {
-          opacity: 0,
-          y: 100,
-          x: -50,
-        },
-        {
-          opacity: 1,
-          y: 0,
-          x: 0,
-          duration: 1,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 80%",
-            end: "top 20%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
-
-      gsap.fromTo(
-        rightContent,
-        {
-          opacity: 0,
-          y: 100,
-          x: 50,
-        },
-        {
-          opacity: 1,
-          y: 0,
-          x: 0,
-          duration: 1,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 80%",
-            end: "top 20%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
+      slideIn('.left-content', -50);
+      slideIn('.right-content', 50);
     });
+
+    // Recalculate trigger positions now that scroll is unlocked and layout has settled
+    ScrollTrigger.refresh();
 
     // Day to night transition on scroll
     if (firstSectionRef.current && nightOverlayRef.current) {
@@ -173,7 +159,7 @@ export default function Home() {
   };
 
   const addToRefs = (el: HTMLDivElement | null, index: number) => {
-    if (el && !sectionsRef.current.includes(el)) {
+    if (el) {
       sectionsRef.current[index] = el;
     }
   };
@@ -267,12 +253,36 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Section 2 - Projects */}
-      <div 
+      {/* Section 2 - Experience */}
+      <div
         ref={(el) => addToRefs(el, 1)}
-        className="grid grid-cols-12 gap-0 min-h-screen relative z-20 bg-zinc-50 dark:bg-black"
+        className="relative z-20 bg-zinc-50 dark:bg-black px-16 pt-24 pb-8"
       >
-        <div className="col-span-6 flex items-start justify-center left-content p-16">
+        <h2 className="text-4xl font-bold text-zinc-900 dark:text-zinc-100 mb-12">
+          Experience
+        </h2>
+        <ExperienceCard
+          company="Statistikaamet"
+          role="Software Developer Intern"
+          period="Jun 2026 – Sep 2026"
+          highlights={[
+            "Developed a questionnaire software designed for official business statistics using React framework and Redux state management",
+            "Implemented dynamic tables with complex error validation system, enhancing user accessibility",
+            "Architected and delivered the application's inaugural production-ready questionnaire, setting the technical standard for many of the upcoming ones",
+          ]}
+          technologies={["TypeScript", "React", "Redux", "Sass"]}
+        />
+      </div>
+
+      {/* Section 3 - Projects */}
+      <div
+        ref={(el) => addToRefs(el, 2)}
+        className="grid grid-cols-12 gap-0 content-start min-h-screen relative z-20 bg-zinc-50 dark:bg-black"
+      >
+        <h2 className="col-span-12 px-16 pt-16 mb-12 text-4xl font-bold text-zinc-900 dark:text-zinc-100">
+          Projects
+        </h2>
+        <div className="col-span-6 flex items-start justify-center left-content px-16 pb-16">
           <ProjectCard
             images={["/storytelling.png", "/storytelling2.png", "/storytelling3.png"]}
             title="Storytelling Project"
@@ -280,7 +290,7 @@ export default function Home() {
             githubUrl="https://github.com/Poissott/Storywriting-help"
           />
         </div>
-        <div className="col-span-6 flex items-start justify-center right-content p-16">
+        <div className="col-span-6 flex items-start justify-center right-content px-16 pb-16">
           <ProjectCard
             images={["/kunst1.png", "/kunst2.png", "/kunst3.png"]}
             title="Art Museum QR-reader"
